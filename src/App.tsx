@@ -14,6 +14,11 @@ import {
   ChevronRight,
   CheckCircle2,
   ShieldCheck,
+  Mail,
+  MapPin,
+  Send,
+  Instagram,
+  Twitter,
 } from 'lucide-react';
 
 export default function App() {
@@ -59,18 +64,20 @@ export default function App() {
 
   const players = [
     { id: 1, name: 'Smirti', role: 'Captain (C)', specialty: 'Top-order Batsman', image: assets.photos[3].src },
-    { id: 2, name: 'Akshay Bhawar', role: 'Vice Captain (VC)', specialty: 'All-Rounder', image: assets.photos[0].src },
-    { id: 3, name: 'KK', role: 'Squad Player', specialty: 'Power Hitter', image: assets.photos[4].src },
-    { id: 4, name: 'Stanley', role: 'Squad Player', specialty: 'Wicketkeeper Batsman', image: assets.photos[2].src },
-    { id: 5, name: 'Amit Pathak', role: 'Squad Player', specialty: 'Opening Bowler', image: assets.photos[1].src },
+    { id: 2, name: 'Akshay Bhawar', role: 'Squad Player', specialty: 'All-Rounder', image: assets.photos[0].src },
+    { id: 3, name: 'Kumar Kamble', role: 'Squad Player', specialty: 'Power Hitter', image: assets.photos[4].src },
+    { id: 4, name: 'Stanley', role: 'Squad Player', specialty: 'Batsman', image: assets.photos[2].src },
+    { id: 5, name: 'Amit Pathak', role: 'Squad Player', specialty: 'All Rounder', image: assets.photos[1].src },
     { id: 6, name: 'Karan', role: 'Squad Player', specialty: 'Right-arm Fast Bowler' },
     { id: 7, name: 'Satya', role: 'Squad Player', specialty: 'Finisher / All-Rounder' },
-    { id: 8, name: 'Amit Pathak', role: 'Squad Player', specialty: 'Spin Specialist' },
+    { id: 8, name: 'Amit Gupta', role: 'Squad Player', specialty: 'Spin Specialist' },
     { id: 9, name: 'Harsh', role: 'Squad Player', specialty: 'Anchor Batsman' },
     { id: 10, name: 'Abhishek', role: 'Squad Player', specialty: 'Pace Bowler' },
-    { id: 11, name: 'Ashish Dubey', role: 'Squad Player', specialty: 'Batsman' },
-    { id: 12, name: 'Alok', role: 'Squad Player', specialty: 'Bowling All-Rounder' },
-    { id: 13, name: 'Akshay Mhatre', role: 'Squad Player', specialty: 'Medium Fast Bowler' },
+    { id: 11, name: 'Ashish Dubey', role: 'Squad Player', specialty: 'Power Hitter' },
+    { id: 12, name: 'Alok Dubey', role: 'Squad Player', specialty: 'Opening Bowler' },
+    { id: 13, name: 'Akshay Mhatre', role: 'Squad Player', specialty: 'All Rounder' },
+    { id: 14, name: 'Gaurav', role: 'Squad Player', specialty: 'Wicket-Keeper/Batsman' },
+    { id: 15, name: 'Indrajeet W', role: 'Squad Player', specialty: 'All Rounder' },
   ];
 
   const handleLike = () => {
@@ -100,6 +107,76 @@ export default function App() {
 
   const onImageError = (event: React.SyntheticEvent<HTMLImageElement, Event>, fallback: string) => {
     event.currentTarget.src = fallback;
+  };
+
+  // Contact / Newsletter state
+  const [contactName, setContactName] = useState('');
+  const [contactEmail, setContactEmail] = useState('');
+  const [contactMessage, setContactMessage] = useState('');
+  const [newsletterEmail, setNewsletterEmail] = useState('');
+  const [contactStatus, setContactStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
+  const [newsletterStatus, setNewsletterStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
+  const [errors, setErrors] = useState<{ name?: string; email?: string; message?: string }>({});
+
+  // Replace these with your real Formspree form endpoints
+  const CONTACT_FORM_ENDPOINT = 'https://formspree.io/f/your-contact-form-id';
+  const NEWSLETTER_FORM_ENDPOINT = 'https://formspree.io/f/your-newsletter-form-id';
+
+  const validateContact = () => {
+    const e: typeof errors = {};
+    if (!contactName.trim()) e.name = 'Name is required';
+    if (!contactEmail.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail)) e.email = 'Valid email is required';
+    if (!contactMessage.trim() || contactMessage.trim().length < 10) e.message = 'Message should be at least 10 characters';
+    setErrors(e);
+    return Object.keys(e).length === 0;
+  };
+
+  const handleContactSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!validateContact()) return;
+    setContactStatus('sending');
+    try {
+      const res = await fetch(CONTACT_FORM_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: contactName, email: contactEmail, message: contactMessage }),
+      });
+      if (res.ok) {
+        setContactStatus('sent');
+        setContactName('');
+        setContactEmail('');
+        setContactMessage('');
+        setErrors({});
+      } else {
+        setContactStatus('error');
+      }
+    } catch (err) {
+      setContactStatus('error');
+    }
+  };
+
+  const handleNewsletterSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newsletterEmail.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newsletterEmail)) {
+      setNewsletterStatus('error');
+      return;
+    }
+    setNewsletterStatus('sending');
+    try {
+      const res = await fetch(NEWSLETTER_FORM_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: newsletterEmail }),
+      });
+      if (res.ok) {
+        setNewsletterStatus('sent');
+        setNewsletterEmail('');
+      } else {
+        setNewsletterStatus('error');
+      }
+    } catch (err) {
+      setNewsletterStatus('error');
+    }
   };
 
   return (
@@ -342,6 +419,118 @@ export default function App() {
           </div>
         </div>
       )}
+
+      <section id="contact" className="max-w-6xl mx-auto px-4 py-12 md:py-20">
+        <div className="bg-[#081127] border border-gray-800/60 rounded-3xl p-6 md:p-10 space-y-8">
+          <div className="flex items-center justify-between">
+            <div>
+              <h3 className="text-2xl md:text-3xl font-black">Contact & Connect</h3>
+              <p className="text-xs text-gray-400 mt-1">Reach out to the Mumbai Marvels team or join our newsletter.</p>
+            </div>
+            <div className="flex items-center gap-3 text-amber-400">
+              <a href="mailto:contact@mumbaimarvels.example" className="flex items-center gap-2 hover:text-amber-300">
+                <Mail className="w-4 h-4" /> <span className="text-xs">contact@mumbaimarvels.example</span>
+              </a>
+              <a href="https://instagram.com" target="_blank" rel="noreferrer" className="flex items-center gap-2 hover:text-amber-300">
+                <Instagram className="w-4 h-4" />
+              </a>
+              <a href="https://twitter.com" target="_blank" rel="noreferrer" className="flex items-center gap-2 hover:text-amber-300">
+                <Twitter className="w-4 h-4" />
+              </a>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="lg:col-span-2 space-y-4">
+              <form onSubmit={handleContactSubmit} className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-[11px] text-gray-300 font-bold">Name</label>
+                    <input
+                      value={contactName}
+                      onChange={(e) => setContactName(e.target.value)}
+                      className="w-full mt-1 px-3 py-2 rounded-lg bg-[#061025] border border-gray-800 text-sm text-white"
+                      placeholder="Your name"
+                    />
+                    {errors.name && <div className="text-rose-400 text-xs mt-1">{errors.name}</div>}
+                  </div>
+                  <div>
+                    <label className="text-[11px] text-gray-300 font-bold">Email</label>
+                    <input
+                      value={contactEmail}
+                      onChange={(e) => setContactEmail(e.target.value)}
+                      className="w-full mt-1 px-3 py-2 rounded-lg bg-[#061025] border border-gray-800 text-sm text-white"
+                      placeholder="you@example.com"
+                    />
+                    {errors.email && <div className="text-rose-400 text-xs mt-1">{errors.email}</div>}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="text-[11px] text-gray-300 font-bold">Message</label>
+                  <textarea
+                    value={contactMessage}
+                    onChange={(e) => setContactMessage(e.target.value)}
+                    rows={5}
+                    className="w-full mt-1 px-3 py-2 rounded-lg bg-[#061025] border border-gray-800 text-sm text-white"
+                    placeholder="Tell us about your enquiry..."
+                  />
+                  {errors.message && <div className="text-rose-400 text-xs mt-1">{errors.message}</div>}
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <button
+                    type="submit"
+                    disabled={contactStatus === 'sending'}
+                    className="flex items-center gap-2 px-4 py-2 bg-amber-500 text-black font-bold rounded-lg"
+                  >
+                    <Send className="w-4 h-4" />
+                    <span>{contactStatus === 'sending' ? 'Sending...' : 'Send Message'}</span>
+                  </button>
+                  {contactStatus === 'sent' && <span className="text-green-400 font-bold text-sm">Message sent — thank you!</span>}
+                  {contactStatus === 'error' && <span className="text-rose-400 font-bold text-sm">Send failed. Try again later.</span>}
+                </div>
+              </form>
+            </div>
+
+            <aside className="space-y-4">
+              <div className="bg-[#061025] p-4 rounded-lg border border-gray-800">
+                <h4 className="font-bold">Visit Us</h4>
+                <p className="text-xs text-gray-400 mt-1 flex items-start gap-2"><MapPin className="w-4 h-4 text-amber-400 mt-0.5" /> Andheri East, Mumbai, India</p>
+                <div className="mt-3 w-full h-32 overflow-hidden rounded">
+                  <iframe
+                    title="Mumbai location"
+                    src="https://www.google.com/maps?q=mumbai&output=embed"
+                    className="w-full h-full border-0"
+                  />
+                </div>
+              </div>
+
+              <div className="bg-[#061025] p-4 rounded-lg border border-gray-800">
+                <h4 className="font-bold">Newsletter</h4>
+                <p className="text-xs text-gray-400 mt-1">Get match updates and team news.</p>
+                <form onSubmit={handleNewsletterSubmit} className="mt-3 flex gap-2">
+                  <input
+                    value={newsletterEmail}
+                    onChange={(e) => setNewsletterEmail(e.target.value)}
+                    placeholder="you@example.com"
+                    className="flex-1 px-3 py-2 rounded-lg bg-[#021222] border border-gray-800 text-sm text-white"
+                  />
+                  <button
+                    type="submit"
+                    disabled={newsletterStatus === 'sending'}
+                    className="px-3 py-2 rounded-lg bg-amber-500 text-black font-bold flex items-center gap-2"
+                  >
+                    <Send className="w-4 h-4" />
+                  </button>
+                </form>
+                {newsletterStatus === 'sent' && <div className="text-green-400 text-xs mt-2">Subscribed — thank you!</div>}
+                {newsletterStatus === 'error' && <div className="text-rose-400 text-xs mt-2">Subscription failed.</div>}
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
 
       <footer className="mt-20 border-t border-gray-800/60 bg-[#040712] py-10 text-center text-xs text-gray-400">
         <div className="max-w-6xl mx-auto px-4 space-y-4">
